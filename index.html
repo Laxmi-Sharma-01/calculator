@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Student Marks Calculator</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+    }
+
+    .container {
+        background: #fff;
+        padding: 35px 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+        width: 400px;
+        max-width: 90%;
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+        transform: scale(1.02);
+    }
+
+    h1 {
+        font-size: 22px;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    .subject-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .subject-row input {
+        width: 48%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        outline: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .subject-row input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 6px rgba(0,123,255,0.5);
+    }
+
+    button {
+        padding: 10px 20px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #007bff, #00d4ff);
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,123,255,0.4);
+    }
+
+    #result {
+        margin-top: 20px;
+        font-weight: bold;
+        font-size: 16px;
+        color: #007bff;
+    }
+
+    #error {
+        margin-top: 15px;
+        font-weight: bold;
+        color: #ff4d4d;
+    }
+
+    .add-subject {
+        background: #ff7f50;
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .remove-btn {
+        background: #ff4d4d;
+        margin-left: 5px;
+        flex: 0 0 30px;
+        font-size: 14px;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Student Marks Calculator</h1>
+    <form id="marksForm">
+        <div id="subjects">
+            <div class="subject-row">
+                <input type="number" placeholder="Marks obtained" class="marks" min="0" required>
+                <input type="number" placeholder="Total marks" class="total" min="1" required>
+            </div>
+        </div>
+        <button type="button" class="add-subject">➕ Add Subject</button>
+        <button type="submit">Calculate Percentage</button>
+    </form>
+    <div id="error"></div>
+    <div id="result"></div>
+</div>
+
+<script>
+    const subjectsDiv = document.getElementById('subjects');
+    const addBtn = document.querySelector('.add-subject');
+
+    // Add new subject row
+    addBtn.addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.classList.add('subject-row');
+
+        const marksInput = document.createElement('input');
+        marksInput.type = 'number';
+        marksInput.placeholder = 'Marks obtained';
+        marksInput.classList.add('marks');
+        marksInput.min = '0';
+        marksInput.required = true;
+
+        const totalInput = document.createElement('input');
+        totalInput.type = 'number';
+        totalInput.placeholder = 'Total marks';
+        totalInput.classList.add('total');
+        totalInput.min = '1';
+        totalInput.required = true;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = '✖';
+        removeBtn.classList.add('remove-btn');
+        removeBtn.addEventListener('click', () => row.remove());
+
+        row.appendChild(marksInput);
+        row.appendChild(totalInput);
+        row.appendChild(removeBtn);
+
+        subjectsDiv.appendChild(row);
+    });
+
+    document.getElementById('marksForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        document.getElementById('error').textContent = '';
+        document.getElementById('result').textContent = '';
+
+        const marksInputs = document.querySelectorAll('.marks');
+        const totalInputs = document.querySelectorAll('.total');
+
+        let totalObtained = 0;
+        let totalMaximum = 0;
+
+        for(let i=0; i<marksInputs.length; i++){
+            const marks = Number(marksInputs[i].value);
+            const maxMarks = Number(totalInputs[i].value);
+
+            if(marks < 0 || maxMarks <= 0){
+                document.getElementById('error').textContent = "❌ Marks must be non-negative and total marks > 0!";
+                return;
+            }
+            if(marks > maxMarks){
+                document.getElementById('error').textContent = `❌ Marks obtained cannot exceed total marks in subject ${i+1}`;
+                return;
+            }
+
+            totalObtained += marks;
+            totalMaximum += maxMarks;
+        }
+
+        const percentage = (totalObtained / totalMaximum) * 100;
+
+        document.getElementById('result').textContent = 
+            `✅ Total Obtained: ${totalObtained} / ${totalMaximum} | Percentage: ${percentage.toFixed(2)}%`;
+    });
+</script>
+
+</body>
+</html>
